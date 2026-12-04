@@ -1,0 +1,7 @@
+Công cụ AI:
+1. Claude AI:
+- câu hỏi: "tại sao lại sử dụng NhanSu(string ma, string ho_ten) : maNS(ma), hoten(ho_ten) {} thay cho NhanSu(string ma, string ho_ten) {maNS=ma, hoten=ho_ten}"
+    + phần đã dùng: NhanSu(string ma, string ho_ten) {maNS=ma, hoten=ho_ten}
+    + phần đã sửa: NhanSu(string ma, string ho_ten) : maNS(ma), hoten(ho_ten) {}. vì phù hợp với kế thừa hơn.
+- câu hỏi: "nên để các file .h và .cpp treong thư mục riêng hay không?"
+    + phần đã dùng: để trong các thư mục riêng vì dễ nhìn, dễ tìm kiếm hơn.
