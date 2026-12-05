@@ -5,7 +5,7 @@ CongViec::CongViec(string ma, string ten) : ma(ma), ten(ten) {}
 
 // công việc đơn
 CongViecDon::CongViecDon(string ma, string ten, int songay) 
-            : CongViec(ma, ten,), SoNgay(songay) {}
+            : CongViec(ma, ten), SoNgay(songay) {}
 string CongViecDon::loai() const {
     return "Cong Viec Don";
 }
@@ -14,15 +14,21 @@ double CongViecDon::chiPhi()  {
     // return tính chi phí theo số ngày và người phụ trách
 }
 
+void CongViecDon::in(int cap) const {
+    for (int i = 0; i < cap; i++)
+        cout << "  ";
+    cout << "[" << loai() << "] " << ten << "\n";
+}
+
 // Công việc lập trình
-CongViecLapTrinh::CongViecLapTrinh(string ma, string ten, int so_ngay) 
-            : CongViecDon(ma, ten, so_ngay) {}
+CongViecLapTrinh::CongViecLapTrinh(string ma, string ten, int songay, string ngonngu) 
+            : CongViecDon(ma, ten, songay), ngonNgu(ngonngu) {}
 string CongViecLapTrinh::loai() const {
     return "Cong Viec Lap Trinh";
 }
 // công việc kiểm thử
-CongViecKiemThu::CongViecKiemThu(string ma, string ten, int so_ngay) 
-            : CongViecLapTrinh(ma, ten, so_ngay) {}
+CongViecKiemThu::CongViecKiemThu(string ma, string ten, int songay, string ngonngu, double phi) 
+            : CongViecLapTrinh(ma, ten, songay, ngonngu),  phiNgay(phi) {}
 string CongViecKiemThu::loai() const {
     return "Cong Viec Kiem Thu";
 }

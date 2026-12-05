@@ -1,33 +1,39 @@
 #ifndef NHOMCONGVIEC_H
 #define NHOMCONGVIEC_H
-#include <iostream>
-#include <string>
-#include <vector>
+#include <bits/stdc++.h>
 #include "congviec.h"
 
 using namespace std;
 
 class NhomCongViec : public CongViec {
 private:
-    vector<CongViec*> dsCongViec;
+    vector<unique_ptr<CongViec>> dsCongViec;
 
 public:
     NhomCongViec(string ma, string ten);
 
     bool laNhom() const override;
     bool chuaCongViec(const CongViec* cv) const;
-    bool themCongViec(CongViec* cv);
+    bool themCongViec(unique_ptr<CongViec>& cv);
 
-    int soNgay() override;
-    int tongngay(int k);
+    int tongngay(size_t k);
+    int soNgay() override{
+        return tongngay(0);
+    }
+    
+    double tongtiendo(size_t k);
+    double tienDo() override{
+        int h = soNgay();
+        if(h == 0) return 0;
+        return 1.0*tongtiendo(0)/h;
+    }
 
-    double tienDo() override;
-    double tongtiendo(int k);
-
-    double chiPhi() override;
-    double tongchiphi(int k);
+    double tongchiphi(size_t k);
+    double chiPhi() override{
+        return tongchiphi(0);
+    }
 
     void in(int cap = 0) const override;
 };
 
-#endiff
+#endif

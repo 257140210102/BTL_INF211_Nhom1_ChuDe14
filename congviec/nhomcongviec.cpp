@@ -4,51 +4,53 @@ NhomCongViec::NhomCongViec(string ma, string ten)
     : CongViec(ma, ten) {}
 
 // Kiem tra cong viec co nam trong nhom hay khong
-bool laNhom() const {
+bool NhomCongViec::chuaCongViec(const CongViec* cv) const {
+    for (const auto& p : dsCongViec) {
+        if (p.get() == cv)
+            return true;
+
+        const NhomCongViec* nhom = dynamic_cast<const NhomCongViec*>(p.get());
+        if (nhom && nhom->chuaCongViec(cv))
+            return true;
+    }
+    return false;
+}
+
+bool NhomCongViec::laNhom() const {
     return true;
 }
 
 // Them cong viec vao nhom
-bool NhomCongViec::themCongViec(CongViec* cv) {
-    if (cv == nullptr || cv == this)
+bool NhomCongViec::themCongViec(unique_ptr<CongViec>& cv) {
+    if (!cv || cv.get() == this)
         return false;
+    // Neu cv la nhom ma nhom hien tai nam ben trong cv -> them se tao vong lap
 
-    NhomCongViec* nhom = dynamic_cast<NhomCongViec*>(cv);
-
+    NhomCongViec* nhom = dynamic_cast<NhomCongViec*>(cv.get());
     if (nhom && nhom->chuaCongViec(this))
         return false;
 
-    dsCongViec.push_back(cv);
+    dsCongViec.push_back(move(cv));
     return true;
 }
 
 // Tinh tong so ngay
-int NhomCongViec::soNgay() {
-    int tong = 0;
-    for (auto cv : dsCongViec)
-        tong += cv->soNgay();
-    return tong;
-}
-
-// Tinh tien do trung binh co trong so
-double NhomCongViec::tienDo() {
-    int tongNgay = soNgay();
-    if (tongNgay == 0)
+int NhomCongViec::tongngay(size_t k){
+    if(k == dsCongViec.size())
         return 0;
-
-    double tong = 0;
-    for (auto cv : dsCongViec)
-        tong += cv->tienDo() * cv->soNgay();
-
-    return tong / tongNgay;
+    return dsCongViec[k]->soNgay() + tongngay(k+1);
 }
-
+// Tinh tong trung binh tien do
+double NhomCongViec:: tongtiendo(size_t k){
+    if(k == dsCongViec.size())
+        return 0;
+    return dsCongViec[k]->tienDo()*dsCongViec[k]->soNgay() + tongtiendo(k+1);
+}
 // Tinh tong chi phi
-double NhomCongViec::chiPhi() {
-    double tong = 0;
-    for (auto cv : dsCongViec)
-        tong += cv->chiPhi();
-    return tong;
+double NhomCongViec:: tongchiphi(size_t k){
+    if(k == dsCongViec.size())
+        return 0;
+    return dsCongViec[k]->chiPhi() + tongchiphi(k+1);
 }
 
 // In nhom cong viec
@@ -58,7 +60,7 @@ void NhomCongViec::in(int cap) const {
 
     cout << "[Nhom] " << ten << endl;
 
-    for (auto cv : dsCongViec)
+    for (const auto& cv : dsCongViec)
         cv->in(cap + 1);
 }
 

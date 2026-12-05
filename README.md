@@ -17,7 +17,7 @@
     - Bước 4: Mở project trong VS Code hoặc DEV C++ và sửa code
         // phần của ai thì điền vào phần của người đó
     - Bước 5: Đưa code đã thay đổi lên nhánh:
-        Quay lại Terminal / Git Bash (vẫn ở đúng thư mục repo và đang trên nhánh Bui-Huyen-My), chạy:
+        Quay lại Terminal / Git Bash (vẫn ở đúng thư mục repo và đang trên nhánh của mình), chạy:
             git status
             git add .
             git commit -m "ghi commit vào đây"
@@ -27,3 +27,7 @@
         + Nhấn nút Compare & pull request (hoặc vào tab Pull requests → New pull request, chọn nhánh nguồn <tên nhánh> và nhánh đích main).
         + Nhấn Create pull request, sau đó chờ Thăng kiểm tra và Merge pull request vào main
     Lưu ý: code ra file riêng trước, sau đấy copy vào lần lượt từng người để tránh xung đột. Ai muốn commit thì phải báo lại nhóm trưởng trước rồi mới thực hiện.
+# Cách chạy code:
+    - Khi chạy code với các thư viện tự tạo như congviec.h,.... thì mình cần thêm dòng lệnh:
+        g++ main.cpp duan/duan.cpp congviec/congviec.cpp nhansu/nhansu.cpp baocao/baocao.cpp congviecfactory/congviecfactory.cpp -o main
+        .\main

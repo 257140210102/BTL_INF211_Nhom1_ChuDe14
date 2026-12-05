@@ -9,6 +9,9 @@ class CongViec{
         string ma, ten;
     public:
         CongViec(string ma, string ten);
+        virtual bool laNhom() const{
+            return false;
+        }
         virtual int soNgay() = 0;
         virtual double tienDo() = 0;
         virtual double chiPhi() = 0;
@@ -30,6 +33,7 @@ class CongViecDon: public CongViec{
     public:
         CongViecDon(string ma, string ten, int songay);
         virtual string loai() const;
+        void in(int cap) const override;
         int soNgay() override {
             return SoNgay;
         }
@@ -46,15 +50,43 @@ class CongViecDon: public CongViec{
 };
 // Công việc lập trình
 class CongViecLapTrinh: public CongViecDon{
+    protected:
+        string ngonNgu;
     public:
-        CongViecLapTrinh(string ma, string ten, int songay);
+        CongViecLapTrinh(string ma, string ten, int songay, string ngonngu);
         string loai() const override;
+        string layngonNgu() const{
+            return ngonNgu;
+        }
 };
 // Công việc kiểm thử
 class CongViecKiemThu: public CongViecLapTrinh{
+    private:
+        int soLoiMo = 0;
+        int soLoiDaSua = 0;
+        double phiNgay;
     public:
-        CongViecKiemThu(string ma, string ten, int songay);
+        CongViecKiemThu(string ma, string ten, int songay, string ngonngu, double phi);
         string loai() const override;
+        double tienDo() override {
+            if (soLoiMo > 0 && TienDo > 99) return 99;   // còn lỗi thì chưa thể xong
+            return TienDo;
+        }
+
+        double chiPhi() override {
+            return CongViecLapTrinh::chiPhi() + phiNgay * SoNgay;
+        }
+
+        void ghiNhanLoi(int n) {
+            if (n > 0) soLoiMo += n;
+        }
+
+        bool suaLoi(int n) {
+            if (n <= 0 || n > soLoiMo) return false;
+            soLoiMo -= n;
+            soLoiDaSua += n;
+            return true;
+        }
 };
 
 #endif
