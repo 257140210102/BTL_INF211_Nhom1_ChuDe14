@@ -4,17 +4,8 @@ NhomCongViec::NhomCongViec(string ma, string ten)
     : CongViec(ma, ten) {}
 
 // Kiem tra cong viec co nam trong nhom hay khong
-bool NhomCongViec::chuaCongViec(const CongViec* cv) const {
-    for (auto p : dsCongViec) {
-        if (p == cv)
-            return true;
-
-        NhomCongViec* nhom = dynamic_cast<NhomCongViec*>(p);
-
-        if (nhom && nhom->chuaCongViec(cv))
-            return true;
-    }
-    return false;
+bool laNhom() const {
+    return true;
 }
 
 // Them cong viec vao nhom
