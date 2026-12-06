@@ -1,12 +1,9 @@
 #include "laptrinhvien.h"
 
-// Ham khoi tao
-LapTrinhVien::LapTrinhVien(string ma, string ten, double donGia)
-    : NhanSu(ma, ten, donGia) {
+LapTrinhVien::LapTrinhVien(string ma, string ten, double donGia) : NhanSu(ma, ten, donGia) {
 }
 
-// Hien thi thong tin lap trinh vien
-void LapTrinhVien::hienThi() const {
-    cout << "Loai nhan su: Lap trinh vien" << endl;
-    NhanSu::hienThi();
+double LapTrinhVien::tinhChiPhi(int soNgay) const {
+    if (soNgay < 0) return 0;
+    return soNgay * getDonGiaNgay();
 }

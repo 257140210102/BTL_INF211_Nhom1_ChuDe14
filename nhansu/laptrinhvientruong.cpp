@@ -1,13 +1,11 @@
 #include "laptrinhvientruong.h"
 
-// Ham khoi tao
-LapTrinhVienTruong::LapTrinhVienTruong(
-    string ma, string ten, double donGia
-) : LapTrinhVien(ma, ten, donGia) {
+LapTrinhVienTruong::LapTrinhVienTruong(string ma,string ten,double donGia, double phuCap) : LapTrinhVien(ma, ten, donGia) {
+    this->phuCap = phuCap;
 }
 
-// Hien thi thong tin lap trinh vien truong
-void LapTrinhVienTruong::hienThi() const {
-    cout << "Loai nhan su: Lap trinh vien truong" << endl;
-    NhanSu::hienThi();
+double LapTrinhVienTruong::tinhChiPhi(int soNgay) const {
+    if (soNgay < 0) return 0;
+    double chiPhiCoBan = LapTrinhVien::tinhChiPhi(soNgay);
+    return chiPhiCoBan * (1 + phuCap / 100.0);
 }
