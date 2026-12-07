@@ -7,3 +7,10 @@ Công cụ AI:
     + phần đã dùng: để trong các thư mục riêng vì dễ nhìn, dễ tìm kiếm hơn.
 - câu hỏi: giải thích dòng using CongViecDon::CongViecDon;.
     + Phần đã bác bỏ: không dùng using. Nhóm viết hàm tạo tường minh với danh sách khởi tạo gọi hàm tạo lớp cơ sở.
+2. Google Gemini:
+- Câu hỏi: "Làm sao kiểm tra công việc có nằm trong nhóm và chặn thêm công việc tạo vòng lặp với unique_ptr?"
+    + Phần đã dùng: cách kiểm tra đệ quy qua các nhóm con và kiểm tra điều kiện tự chứa chính mình ("cv.get() == this").
+    + Phần đã sửa: điều chỉnh lại kiểu tham số "unique_ptr<CongViec>&" cho khớp với cấu trúc "dsCongViec" của nhóm và thêm hàm "laNhom() const { return true; }"
+- Câu hỏi: "Viết các hàm tính tổng ngày, tiến độ và chi phí theo kiểu đệ quy trên danh sách công việc con như thế nào?"
+    + Phần đã dùng: ý tưởng duyệt đệ quy theo chỉ số "k" đến khi "k == dsCongViec.size()".
+    + Phần đã sửa: viết lại công thức tính theo đúng yêu cầu đề bài và đối chiếu lại kiểu trả về, tên biến cho khớp với "nhomcongviec.h".
