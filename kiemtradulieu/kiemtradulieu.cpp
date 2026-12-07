@@ -118,3 +118,8 @@ double nhapSoThuc(string tb, double min, double max) {
         }
     }
 }
+// 4. Nhap lua chon menu tu 0 den maxLuaChon
+int nhapLuaChonMenu(int maxLuaChon) {
+    return nhapSoNguyen("Nhap lua chon cua ban (0 - " + to_string(maxLuaChon) + "): ", 0, maxLuaChon);
+}
+

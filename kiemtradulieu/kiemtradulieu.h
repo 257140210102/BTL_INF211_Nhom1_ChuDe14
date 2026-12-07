@@ -8,7 +8,7 @@ using namespace std;
 // 1. Nhap chuoi khong rong (dung cho nhap ten du an, ten cong viec, ten nhan su)
 string nhapChuoi(string tb);
 
-// 2. Nhap so nguyen trong khoang [min, max] (dung cho nhap so ngay, chon ID)
+// 2. Nhap so nguyen trong khoang [min, max] (dung cho nhap so ngay)
 int nhapSoNguyen(string tb, int min, int max);
 
 // 3. Nhap so thuc trong khoang [min, max] (dung cho nhap tien do 0-100%, don gia ngay)
