@@ -1,81 +1,82 @@
 #include "duan.h"
-#include <cmath>
 
-DuAn::DuAn(const std::string& ten)
-    : tenDuAn(ten), goc(new NhomCongViec(maGoc(), ten)) {}
+// Ham khoi tao
+DuAn::DuAn(string ten) : tenDuAn(ten), goc(new NhomCongViec("GOC", ten)) {}
 
-CongViec* DuAn::timTheoMa(const std::string& ma) const {
-    if (ma == maGoc()) return goc.get();
-    std::map<std::string, CongViec*>::const_iterator it = bangTra.find(ma);
-    return it == bangTra.end() ? nullptr : it->second;
+int DuAn::viTri(string ma) const {
+    for (size_t i = 0; i < dsMuc.size(); i++)
+        if (dsMuc[i].cv->layMaCV() == ma) return i;
+    return -1;
 }
 
-void DuAn::themCongViec(const std::string& maCha, std::unique_ptr<CongViec>& cv) {
-    if (!cv) throw LoiNghiepVu("Cong viec rong, khong the them.");
-    const std::string ma = cv->layMaCV();
+CongViec* DuAn::timTheoMa(string ma) const {
+    if (ma == "GOC") return goc.get();
+    int i = viTri(ma);
+    if (i == -1) return nullptr;
+    return dsMuc[i].cv;
+}
+
+void DuAn::themCongViec(string maCha, unique_ptr<CongViec>& cv) {
+    if (!cv) throw LoiNghiepVu("Cong viec rong.");
+    string ma = cv->layMaCV();
     if (ma.empty()) throw LoiNghiepVu("Ma cong viec khong duoc de trong.");
-    if (ma == maGoc() || bangTra.count(ma) > 0)
-        throw LoiNghiepVu("Ma '" + ma + "' da ton tai trong du an.");
+    if (ma == "GOC" || viTri(ma) != -1)
+        throw LoiNghiepVu("Ma '" + ma + "' da ton tai.");
 
-    const std::string cha = maCha.empty() ? maGoc() : maCha;
-    CongViec* chaCV = timTheoMa(cha);
-    if (chaCV == nullptr) throw LoiNghiepVu("Khong tim thay nhom cha co ma '" + cha + "'.");
-    NhomCongViec* nhom = dynamic_cast<NhomCongViec*>(chaCV);
-    if (nhom == nullptr) throw LoiNghiepVu("'" + cha + "' la cong viec don, khong the chua cong viec khac.");
+    if (maCha.empty()) maCha = "GOC";
+    NhomCongViec* nhomCha = dynamic_cast<NhomCongViec*>(timTheoMa(maCha));
+    if (nhomCha == nullptr)
+        throw LoiNghiepVu("Khong tim thay nhom cha '" + maCha + "'.");
 
-    CongViec* tho = cv.get();                 // luu truoc khi unique_ptr bi chuyen di
-    if (!nhom->themCongViec(cv))
-        throw LoiNghiepVu("Khong the them '" + ma + "' vao '" + cha + "' (tao vong lap).");
+    CongViec* tho = cv.get();          // luu lai truoc khi unique_ptr bi chuyen di
+    if (!nhomCha->themCongViec(cv))    // ham cua nhom da chan vong lap
+        throw LoiNghiepVu("Khong the them '" + ma + "' vao '" + maCha + "'.");
 
-    Muc m;
+    MucCV m;
     m.cv = tho;
-    m.maCha = cha;
+    m.maCha = maCha;
+    m.nguoi = nullptr;
     dsMuc.push_back(m);
-    bangTra[ma] = tho;
 }
 
-void DuAn::capNhatTienDo(const std::string& ma, double tienDoMoi) {
+void DuAn::capNhatTienDo(string ma, double tienDoMoi) {
     CongViec* cv = timTheoMa(ma);
-    if (cv == nullptr || ma == maGoc())
-        throw LoiNghiepVu("Khong tim thay cong viec co ma '" + ma + "'.");
+    if (cv == nullptr || ma == "GOC")
+        throw LoiNghiepVu("Khong tim thay cong viec '" + ma + "'.");
     if (cv->laNhom())
-        throw LoiNghiepVu("'" + ma + "' la nhom cong viec: tien do nhom tu dong tinh tu cac cong viec con.");
+        throw LoiNghiepVu("'" + ma + "' la nhom: tien do nhom tu tinh tu cac cong viec con.");
+    if (!isfinite(tienDoMoi) || tienDoMoi < 0 || tienDoMoi > 100)
+        throw LoiNghiepVu("Tien do phai tu 0 den 100.");
     CongViecDon* don = dynamic_cast<CongViecDon*>(cv);
-    if (don == nullptr)
-        throw LoiNghiepVu("'" + ma + "' khong phai cong viec don.");
-    if (!std::isfinite(tienDoMoi) || tienDoMoi < 0.0 || tienDoMoi > 100.0)
-        throw LoiNghiepVu("Tien do phai nam trong khoang 0 den 100 (%).");
     don->capNhatTienDo(tienDoMoi);
 }
 
-void DuAn::phanCong(const std::string& maCongViec, const std::string& maNhanSu,
-                    const std::vector<std::unique_ptr<NhanSu>>& dsNhanSu) {
-    CongViec* cv = timTheoMa(maCongViec);
-    if (cv == nullptr || maCongViec == maGoc())
-        throw LoiNghiepVu("Khong tim thay cong viec co ma '" + maCongViec + "'.");
+void DuAn::phanCong(string maCV, string maNS, const vector<unique_ptr<NhanSu>>& dsNhanSu) {
+    CongViec* cv = timTheoMa(maCV);
+    if (cv == nullptr || maCV == "GOC")
+        throw LoiNghiepVu("Khong tim thay cong viec '" + maCV + "'.");
     if (cv->laNhom())
-        throw LoiNghiepVu("Khong the phan cong truc tiep cho nhom '" + maCongViec + "'. Hay chon cong viec don ben trong.");
+        throw LoiNghiepVu("Khong phan cong truc tiep cho nhom '" + maCV + "'.");
+
+    NhanSu* ns = nullptr;
+    for (size_t i = 0; i < dsNhanSu.size(); i++)
+        if (dsNhanSu[i]->getMaNS() == maNS) ns = dsNhanSu[i].get();
+    if (ns == nullptr)
+        throw LoiNghiepVu("Khong tim thay nhan su '" + maNS + "'.");
+
+    MucCV& m = dsMuc[viTri(maCV)];
+    if (m.nguoi == ns)
+        throw LoiNghiepVu("Nhan su '" + maNS + "' da duoc phan cong cho cong viec nay (trung).");
+    if (m.nguoi != nullptr)
+        throw LoiNghiepVu("Cong viec '" + maCV + "' da co nguoi phu trach: " + m.nguoi->getHoTen() + ".");
+
     CongViecDon* don = dynamic_cast<CongViecDon*>(cv);
-    if (don == nullptr)
-        throw LoiNghiepVu("'" + maCongViec + "' khong phai cong viec don.");
-
-    NhanSu* tim = nullptr;
-    for (std::size_t i = 0; i < dsNhanSu.size(); i++)
-        if (dsNhanSu[i]->getMaNS() == maNhanSu) { tim = dsNhanSu[i].get(); break; }
-    if (tim == nullptr)
-        throw LoiNghiepVu("Khong tim thay nhan su co ma '" + maNhanSu + "'.");
-
-    std::map<std::string, NhanSu*>::const_iterator it = nguoiPhuTrach.find(maCongViec);
-    if (it != nguoiPhuTrach.end()) {
-        if (it->second == tim)
-            throw LoiNghiepVu("Nhan su '" + maNhanSu + "' da duoc phan cong cho cong viec nay (trung).");
-        throw LoiNghiepVu("Cong viec '" + maCongViec + "' da co nguoi phu trach: " + it->second->getHoTen() + ".");
-    }
-    don->phanCong(tim);
-    nguoiPhuTrach[maCongViec] = tim;
+    don->phanCong(ns);
+    m.nguoi = ns;
 }
 
-const NhanSu* DuAn::layNguoiPhuTrach(const std::string& maCongViec) const {
-    std::map<std::string, NhanSu*>::const_iterator it = nguoiPhuTrach.find(maCongViec);
-    return it == nguoiPhuTrach.end() ? nullptr : it->second;
+NhanSu* DuAn::layNguoiPhuTrach(string maCV) const {
+    int i = viTri(maCV);
+    if (i == -1) return nullptr;
+    return dsMuc[i].nguoi;
 }

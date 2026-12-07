@@ -1,71 +1,49 @@
 #ifndef DUAN_H
 #define DUAN_H
-
-#include <map>
-#include <memory>
-#include <stdexcept>
-#include <string>
-#include <vector>
+#include <bits/stdc++.h>
 #include "../congviec/congviec.h"
 #include "../congviec/nhomcongviec.h"
 #include "../nhansu/nhansu.h"
+using namespace std;
 
-// Loi nghiep vu: sai du lieu nguoi dung nhap (khong phai loi lap trinh).
-// main() bat loi nay, in thong bao roi quay lai menu.
-class LoiNghiepVu : public std::runtime_error {
+// Loi nghiep vu: nguoi dung nhap sai du lieu (khong phai loi lap trinh)
+class LoiNghiepVu : public runtime_error {
 public:
-    explicit LoiNghiepVu(const std::string& noiDung) : std::runtime_error(noiDung) {}
+    LoiNghiepVu(string noiDung) : runtime_error(noiDung) {}
 };
 
-// Lop quan ly du an: so huu cay cong viec (nhom goc), ghi nho vi tri tung cong viec
-// va nguoi phu trach, kiem tra nghiep vu.
+// Mot cong viec (hoac nhom) da them vao du an
+struct MucCV {
+    CongViec* cv;      // con tro toi cong viec
+    string maCha;      // ma nhom chua no
+    NhanSu* nguoi;     // nguoi phu trach (nullptr neu chua phan cong)
+};
+
 class DuAn {
-public:
-    struct Muc {                 // 1 cong viec/nhom da them vao du an
-        CongViec*   cv;          // khong so huu (nhom cha so huu qua unique_ptr)
-        std::string maCha;       // ma nhom chua no ("GOC" neu nam o goc)
-    };
-    static std::string maGoc() { return "GOC"; }
-
 private:
-    std::string tenDuAn;
-    std::unique_ptr<NhomCongViec> goc;               // DuAn so huu duy nhat cay cong viec
-    std::vector<Muc> dsMuc;                          // theo thu tu them vao
-    std::map<std::string, CongViec*> bangTra;        // ma -> cong viec (tim nhanh)
-    std::map<std::string, NhanSu*> nguoiPhuTrach;    // ma cong viec don -> nhan su
+    string tenDuAn;
+    unique_ptr<NhomCongViec> goc;   // nhom goc, DuAn giu duy nhat
+    vector<MucCV> dsMuc;            // danh sach tat ca cong viec/nhom
 
+    int viTri(string ma) const;     // vi tri trong dsMuc, -1 neu khong co
 public:
-    explicit DuAn(const std::string& ten = "Du an moi");
+    DuAn(string ten = "Du an moi");
 
-    // Khong sao chep duoc (so huu unique_ptr)
-    DuAn(const DuAn&) = delete;
-    DuAn& operator=(const DuAn&) = delete;
-
-    const std::string& layTen() const { return tenDuAn; }
+    string layTen() const { return tenDuAn; }
     bool rong() const { return dsMuc.empty(); }
     CongViec* layGoc() const { return goc.get(); }
-    const std::vector<Muc>& danhSachMuc() const { return dsMuc; }
+    const vector<MucCV>& layDanhSach() const { return dsMuc; }
 
-    // Them cong viec/nhom vao nhom co ma maCha ("" hoac "GOC" = nhom goc).
-    // Nem LoiNghiepVu: trung ma, khong thay nhom cha, cha khong phai nhom, tao vong lap.
-    void themCongViec(const std::string& maCha, std::unique_ptr<CongViec>& cv);
-
-    // Tim theo ma trong toan du an; khong thay -> nullptr.
-    CongViec* timTheoMa(const std::string& ma) const;
-
-    // Menu 4: cap nhat tien do cong viec don. Nem LoiNghiepVu neu khong thay ma,
-    // ma la NHOM (tien do nhom tu tinh), hoac tien do khong phai so trong [0, 100].
-    void capNhatTienDo(const std::string& ma, double tienDoMoi);
-
-    // Phan cong nhan su cho cong viec don. Nem LoiNghiepVu neu khong thay cong viec/nhan su,
-    // la nhom, hoac cong viec da co nguoi phu trach (trung hoac nguoi khac).
-    void phanCong(const std::string& maCongViec, const std::string& maNhanSu,
-                  const std::vector<std::unique_ptr<NhanSu>>& dsNhanSu);
-
-    // Nguoi phu trach cong viec don; nullptr neu chua phan cong.
-    const NhanSu* layNguoiPhuTrach(const std::string& maCongViec) const;
-
-    void inCay() const { goc->in(0); }               // menu 5
+    // Them cong viec vao nhom maCha ("" = nhom goc). Sai thi nem LoiNghiepVu
+    void themCongViec(string maCha, unique_ptr<CongViec>& cv);
+    CongViec* timTheoMa(string ma) const;
+    // Menu 4: tien do phai trong [0, 100], chi cong viec don moi duoc nhap
+    void capNhatTienDo(string ma, double tienDoMoi);
+    // Menu 3: moi cong viec don chi co 1 nguoi phu trach
+    void phanCong(string maCV, string maNS, const vector<unique_ptr<NhanSu>>& dsNhanSu);
+    NhanSu* layNguoiPhuTrach(string maCV) const;
+    // Menu 5
+    void inCay() const { goc->in(0); }
 };
 
 #endif
