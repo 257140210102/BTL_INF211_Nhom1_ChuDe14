@@ -1,82 +1,187 @@
 #include "duan.h"
 
-// Ham khoi tao
-DuAn::DuAn(string ten) : tenDuAn(ten), goc(new NhomCongViec("GOC", ten)) {}
-
-int DuAn::viTri(string ma) const {
-    for (size_t i = 0; i < dsMuc.size(); i++)
-        if (dsMuc[i].cv->layMaCV() == ma) return i;
-    return -1;
+DuAn::DuAn(string ma, string ten) : ma(ma), ten(ten) {
+    goc = CongViecFactory::taoNhomCongViec(ma, ten);
+    tatCa.push_back(goc.get());
 }
 
-CongViec* DuAn::timTheoMa(string ma) const {
-    if (ma == "GOC") return goc.get();
-    int i = viTri(ma);
-    if (i == -1) return nullptr;
-    return dsMuc[i].cv;
+CongViec* DuAn::timCongViec(const string& m) {
+    for (CongViec* cv : tatCa)
+        if (cv->layMaCV() == m) return cv;
+    return nullptr;
 }
 
-void DuAn::themCongViec(string maCha, unique_ptr<CongViec>& cv) {
-    if (!cv) throw LoiNghiepVu("Cong viec rong.");
-    string ma = cv->layMaCV();
-    if (ma.empty()) throw LoiNghiepVu("Ma cong viec khong duoc de trong.");
-    if (ma == "GOC" || viTri(ma) != -1)
-        throw LoiNghiepVu("Ma '" + ma + "' da ton tai.");
-
-    if (maCha.empty()) maCha = "GOC";
-    NhomCongViec* nhomCha = dynamic_cast<NhomCongViec*>(timTheoMa(maCha));
-    if (nhomCha == nullptr)
-        throw LoiNghiepVu("Khong tim thay nhom cha '" + maCha + "'.");
-
-    CongViec* tho = cv.get();          // luu lai truoc khi unique_ptr bi chuyen di
-    if (!nhomCha->themCongViec(cv))    // ham cua nhom da chan vong lap
-        throw LoiNghiepVu("Khong the them '" + ma + "' vao '" + maCha + "'.");
-
-    MucCV m;
-    m.cv = tho;
-    m.maCha = maCha;
-    m.nguoi = nullptr;
-    dsMuc.push_back(m);
+NhanSu* DuAn::timNhanSu(const string& m) const {
+    for (const auto& ns : dsNhanSu)
+        if (ns->getMaNS() == m) return ns.get();
+    return nullptr;
 }
 
-void DuAn::capNhatTienDo(string ma, double tienDoMoi) {
-    CongViec* cv = timTheoMa(ma);
-    if (cv == nullptr || ma == "GOC")
-        throw LoiNghiepVu("Khong tim thay cong viec '" + ma + "'.");
-    if (cv->laNhom())
-        throw LoiNghiepVu("'" + ma + "' la nhom: tien do nhom tu tinh tu cac cong viec con.");
-    if (!isfinite(tienDoMoi) || tienDoMoi < 0 || tienDoMoi > 100)
-        throw LoiNghiepVu("Tien do phai tu 0 den 100.");
-    CongViecDon* don = dynamic_cast<CongViecDon*>(cv);
-    don->capNhatTienDo(tienDoMoi);
+vector<CongViec*> DuAn::layCon(const CongViec* nhom) const {
+    vector<CongViec*> kq;
+    for (const auto& p : quanHe)
+        if (p.first == nhom) kq.push_back(p.second);
+    return kq;
 }
 
-void DuAn::phanCong(string maCV, string maNS, const vector<unique_ptr<NhanSu>>& dsNhanSu) {
-    CongViec* cv = timTheoMa(maCV);
-    if (cv == nullptr || maCV == "GOC")
-        throw LoiNghiepVu("Khong tim thay cong viec '" + maCV + "'.");
-    if (cv->laNhom())
-        throw LoiNghiepVu("Khong phan cong truc tiep cho nhom '" + maCV + "'.");
+// ---------- 1. Tao nhom / cong viec ----------
+void DuAn::taoCongViec() {
+    cout << "\n--- TAO NHOM / CONG VIEC ---\n";
+    cout << "1. Nhom cong viec\n";
+    cout << "2. Cong viec don\n";
+    cout << "3. Cong viec lap trinh\n";
+    cout << "4. Cong viec kiem thu\n";
+    cout << "0. Quay lai\n";
+    int loai = nhapSoNguyen("Chon loai: ", 0, 4);
+    if (loai == 0) return;
 
-    NhanSu* ns = nullptr;
-    for (size_t i = 0; i < dsNhanSu.size(); i++)
-        if (dsNhanSu[i]->getMaNS() == maNS) ns = dsNhanSu[i].get();
-    if (ns == nullptr)
-        throw LoiNghiepVu("Khong tim thay nhan su '" + maNS + "'.");
+    string m = nhapChuoi("Nhap ma: ");
+    if (timCongViec(m)) {
+        cout << "LOI: Ma \"" << m << "\" da ton tai. Khong the tao cong viec/nhom.\n";
+        return;
+    }
+    string t = nhapChuoi("Nhap ten: ");
 
-    MucCV& m = dsMuc[viTri(maCV)];
-    if (m.nguoi == ns)
-        throw LoiNghiepVu("Nhan su '" + maNS + "' da duoc phan cong cho cong viec nay (trung).");
-    if (m.nguoi != nullptr)
-        throw LoiNghiepVu("Cong viec '" + maCV + "' da co nguoi phu trach: " + m.nguoi->getHoTen() + ".");
-
-    CongViecDon* don = dynamic_cast<CongViecDon*>(cv);
-    don->phanCong(ns);
-    m.nguoi = ns;
+    unique_ptr<CongViec> cv;
+    if (loai == 1) {
+        cv = CongViecFactory::taoNhomCongViec(m, t);
+    } else {
+        int soNgay = nhapSoNguyen("Nhap so ngay (1 - 1000): ", 1, 1000);
+        if (loai == 2) {
+            cv = CongViecFactory::taoCongViecDon(m, t, soNgay);
+        } else {
+            string nn = nhapChuoi("Nhap ngon ngu: ");
+            if (loai == 3) {
+                cv = CongViecFactory::taoCongViecLapTrinh(m, t, soNgay, nn);
+            } else {
+                double phi = nhapSoThuc("Nhap phi ngay (>= 0): ", 0, 1e9);
+                cv = CongViecFactory::taoCongViecKiemThu(m, t, soNgay, nn, phi);
+            }
+        }
+    }
+    tatCa.push_back(cv.get());     // ghi nho truoc khi move
+    dsCho.push_back(move(cv));
+    cout << "Da tao thanh cong. Hay dung chuc nang 2 de them vao nhom.\n";
 }
 
-NhanSu* DuAn::layNguoiPhuTrach(string maCV) const {
-    int i = viTri(maCV);
-    if (i == -1) return nullptr;
-    return dsMuc[i].nguoi;
+// ---------- 2. Them cong viec vao nhom ----------
+void DuAn::themVaoNhom() {
+    cout << "\n--- THEM CONG VIEC VAO NHOM ---\n";
+    if (dsCho.empty()) {
+        cout << "LOI: Khong co cong viec/nhom nao dang cho xep. Hay tao o chuc nang 1.\n";
+        return;
+    }
+    cout << "Danh sach dang cho xep:\n";
+    for (size_t i = 0; i < dsCho.size(); i++)
+        cout << "  " << i + 1 << ". [" << dsCho[i]->layMaCV() << "] "
+             << dsCho[i]->layTenCV() << (dsCho[i]->laNhom() ? " (Nhom)" : "") << "\n";
+
+    int idx = nhapSoNguyen("Chon so thu tu (0 de quay lai): ", 0, (int)dsCho.size());
+    if (idx == 0) return;
+    idx--;
+
+    string maNhom = nhapChuoi("Nhap ma nhom dich (ma goc du an la " + ma + "): ");
+    CongViec* tim = timCongViec(maNhom);
+    if (!tim) {
+        cout << "LOI: Khong tim thay ma \"" << maNhom << "\".\n";
+        return;
+    }
+    NhomCongViec* nhom = dynamic_cast<NhomCongViec*>(tim);
+    if (!nhom) {
+        cout << "LOI: \"" << maNhom << "\" la cong viec don, khong phai nhom.\n";
+        return;
+    }
+
+    CongViec* p = dsCho[idx].get();               // luu truoc khi move
+    if (nhom->themCongViec(dsCho[idx])) {
+        quanHe.push_back(make_pair((CongViec*)nhom, p));
+        dsCho.erase(dsCho.begin() + idx);
+        cout << "Them vao nhom thanh cong.\n";
+    } else {
+        cout << "LOI: Khong the them (nhom tu chua chinh no hoac tao vong lap).\n";
+    }
+}
+
+// ---------- 3. Phan cong nhan su ----------
+void DuAn::phanCongNhanSu() {
+    cout << "\n--- PHAN CONG NHAN SU ---\n";
+    string maCV = nhapChuoi("Nhap ma cong viec: ");
+    CongViec* tim = timCongViec(maCV);
+    if (!tim) {
+        cout << "LOI: Khong tim thay cong viec co ma \"" << maCV << "\".\n";
+        return;
+    }
+    CongViecDon* cv = dynamic_cast<CongViecDon*>(tim);
+    if (!cv) {
+        cout << "LOI: \"" << maCV << "\" la nhom, chi phan cong cho cong viec don.\n";
+        return;
+    }
+
+    cout << "Danh sach nhan su:\n";
+    for (const auto& ns : dsNhanSu)
+        cout << "  [" << ns->getMaNS() << "] " << ns->getHoTen()
+             << " - don gia: " << ns->getDonGiaNgay() << "/ngay\n";
+
+    string maNS = nhapChuoi("Nhap ma nhan su: ");
+    NhanSu* ns = timNhanSu(maNS);
+    if (!ns) {
+        cout << "LOI: Khong tim thay nhan su co ma \"" << maNS << "\".\n";
+        return;
+    }
+    cv->phanCong(ns);
+    cout << "Da phan cong " << ns->getHoTen() << " cho cong viec " << cv->layTenCV() << ".\n";
+}
+
+// ---------- 4. Cap nhat tien do ----------
+void DuAn::capNhatTienDo() {
+    cout << "\n--- CAP NHAT TIEN DO ---\n";
+    string maCV = nhapChuoi("Nhap ma cong viec: ");
+    CongViec* tim = timCongViec(maCV);
+    if (!tim) {
+        cout << "LOI: Khong tim thay cong viec co ma \"" << maCV << "\".\n";
+        return;
+    }
+    CongViecDon* cv = dynamic_cast<CongViecDon*>(tim);
+    if (!cv) {
+        cout << "LOI: \"" << maCV << "\" la nhom, tien do nhom duoc tinh tu cong viec con.\n";
+        return;
+    }
+
+    // Cong viec kiem thu: tien do tinh theo so loi
+    CongViecKiemThu* kt = dynamic_cast<CongViecKiemThu*>(cv);
+    if (kt) {
+        cout << "Day la cong viec kiem thu (tien do = loi da sua / tong loi).\n";
+        cout << "1. Ghi nhan loi moi\n";
+        cout << "2. Danh dau da sua loi\n";
+        cout << "0. Quay lai\n";
+        int c = nhapSoNguyen("Chon: ", 0, 2);
+        if (c == 0) return;
+        int n = nhapSoNguyen("Nhap so loi (1 - 100000): ", 1, 100000);
+        if (c == 1) {
+            kt->ghiNhanLoi(n);
+            cout << "Da ghi nhan loi.\n";
+        } else if (kt->suaLoi(n)) {
+            cout << "Da cap nhat loi da sua.\n";
+        } else {
+            cout << "LOI: So loi sua vuot qua so loi dang mo.\n";
+            return;
+        }
+        cout << "Tien do hien tai: " << fixed << setprecision(2) << kt->tienDo() << "%\n";
+        return;
+    }
+
+    double v = nhapSoThuc("Nhap tien do moi (0 - 100): ", 0, 100);
+    cv->capNhatTienDo(v);
+    cout << "Cap nhat tien do thanh cong.\n";
+}
+
+// ---------- 5. In cay cong viec ----------
+void DuAn::inCay() {
+    cout << "\n--- CAY CONG VIEC DU AN ---\n";
+    goc->in(0);
+    if (!dsCho.empty()) {
+        cout << "\nChua xep vao nhom:\n";
+        for (const auto& cv : dsCho)
+            cv->in(1);
+    }
 }

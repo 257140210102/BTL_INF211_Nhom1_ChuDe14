@@ -4,15 +4,11 @@
 #include "../duan/duan.h"
 using namespace std;
 
-// Lop bao cao: chi doc du lieu cua DuAn, khong sua
 class BaoCao {
 private:
-    const DuAn& duAn;
-    void inCayBang(string maCha, int cap, ostream& os) const;
+    static void inDong(DuAn& da, CongViec* cv, int cap);
 public:
-    BaoCao(const DuAn& da) : duAn(da) {}
-    void in(ostream& os) const;
-    bool xuatFile(string tenFile) const;
+    static void inBaoCao(DuAn& da);
 };
 
 #endif

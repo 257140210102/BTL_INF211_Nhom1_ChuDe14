@@ -3,47 +3,39 @@
 #include <bits/stdc++.h>
 #include "../congviec/congviec.h"
 #include "../congviec/nhomcongviec.h"
+#include "../congviecfactory/congviecfactory.h"
 #include "../nhansu/nhansu.h"
+#include "../kiemtradulieu/kiemtradulieu.h"
 using namespace std;
 
-// Loi nghiep vu: nguoi dung nhap sai du lieu (khong phai loi lap trinh)
-class LoiNghiepVu : public runtime_error {
-public:
-    LoiNghiepVu(string noiDung) : runtime_error(noiDung) {}
-};
-
-// Mot cong viec (hoac nhom) da them vao du an
-struct MucCV {
-    CongViec* cv;      // con tro toi cong viec
-    string maCha;      // ma nhom chua no
-    NhanSu* nguoi;     // nguoi phu trach (nullptr neu chua phan cong)
-};
+extern vector<unique_ptr<NhanSu>> dsNhanSu;   // dinh nghia trong main.cpp
 
 class DuAn {
 private:
-    string tenDuAn;
-    unique_ptr<NhomCongViec> goc;   // nhom goc, DuAn giu duy nhat
-    vector<MucCV> dsMuc;            // danh sach tat ca cong viec/nhom
+    string ma, ten;
+    unique_ptr<NhomCongViec> goc;                 // nhom goc cua du an
+    vector<unique_ptr<CongViec>> dsCho;           // da tao nhung chua xep vao nhom
 
-    int viTri(string ma) const;     // vi tri trong dsMuc, -1 neu khong co
+    vector<CongViec*> tatCa;                      // moi cong viec/nhom (khong so huu)
+    vector<pair<CongViec*, CongViec*>> quanHe;    // (nhom, con truc tiep)
+
+    CongViec* timCongViec(const string& m);
+    NhanSu* timNhanSu(const string& m) const;
+
 public:
-    DuAn(string ten = "Du an moi");
+    DuAn(string ma, string ten);
 
-    string layTen() const { return tenDuAn; }
-    bool rong() const { return dsMuc.empty(); }
-    CongViec* layGoc() const { return goc.get(); }
-    const vector<MucCV>& layDanhSach() const { return dsMuc; }
+    void taoCongViec();      // lua chon 1
+    void themVaoNhom();      // lua chon 2
+    void phanCongNhanSu();   // lua chon 3
+    void capNhatTienDo();    // lua chon 4
+    void inCay();            // lua chon 5
 
-    // Them cong viec vao nhom maCha ("" = nhom goc). Sai thi nem LoiNghiepVu
-    void themCongViec(string maCha, unique_ptr<CongViec>& cv);
-    CongViec* timTheoMa(string ma) const;
-    // Menu 4: tien do phai trong [0, 100], chi cong viec don moi duoc nhap
-    void capNhatTienDo(string ma, double tienDoMoi);
-    // Menu 3: moi cong viec don chi co 1 nguoi phu trach
-    void phanCong(string maCV, string maNS, const vector<unique_ptr<NhanSu>>& dsNhanSu);
-    NhanSu* layNguoiPhuTrach(string maCV) const;
-    // Menu 5
-    void inCay() const { goc->in(0); }
+    vector<CongViec*> layCon(const CongViec* nhom) const;
+    NhomCongViec* getGoc() { return goc.get(); }
+    string getMa() const { return ma; }
+    string getTen() const { return ten; }
+    size_t soChoXep() const { return dsCho.size(); }
 };
 
 #endif

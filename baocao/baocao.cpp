@@ -1,68 +1,41 @@
 #include "baocao.h"
 
-// In cac muc con cua nhom maCha, thut dong theo cap (cap 1 = ngay duoi goc)
-void BaoCao::inCayBang(string maCha, int cap, ostream& os) const {
-    if (cap > 100) throw LoiNghiepVu("Cay cong viec qua sau.");
-    const vector<MucCV>& ds = duAn.layDanhSach();
-    for (size_t i = 0; i < ds.size(); i++) {
-        if (ds[i].maCha != maCha) continue;
-        CongViec* cv = ds[i].cv;
-        string ten = string((cap - 1) * 2, ' ');
-        if (cv->laNhom()) ten += "[" + cv->layTenCV() + "]";
-        else ten += cv->layTenCV();
-        string nguoi = "-";
-        if (ds[i].nguoi != nullptr) nguoi = ds[i].nguoi->getHoTen();
+void BaoCao::inDong(DuAn& da, CongViec* cv, int cap) {
+    string ten = string(cap * 2, ' ') + (cv->laNhom() ? "[Nhom] " : "") + cv->layTenCV();
+    cout << "| " << left  << setw(6)  << cv->layMaCV()
+         << "| " << left  << setw(38) << ten
+         << "| " << right << setw(6)  << cv->soNgay()
+         << " | " << right << setw(10) << fixed << setprecision(2) << cv->tienDo()
+         << " | " << right << setw(14) << fixed << setprecision(2) << cv->chiPhi() << " |\n";
 
-        os << "| " << left << setw(8) << cv->layMaCV()
-           << "| " << setw(28) << ten
-           << "| " << right << setw(6) << cv->soNgay()
-           << " | " << setw(14) << fixed << setprecision(0) << cv->chiPhi()
-           << " | " << setw(7) << setprecision(1) << cv->tienDo()
-           << " | " << left << setw(18) << nguoi << "|\n";
-        if (cv->laNhom()) inCayBang(cv->layMaCV(), cap + 1, os);
-    }
+    if (cv->laNhom())
+        for (CongViec* con : da.layCon(cv))
+            inDong(da, con, cap + 1);
 }
 
-void BaoCao::in(ostream& os) const {
-    os << "\n=========== BAO CAO DU AN: " << duAn.layTen() << " ===========\n";
-    if (duAn.rong()) {
-        os << "Du an chua co cong viec nao.\n";
-        return;
-    }
-    string vach = "+---------+-----------------------------+--------+----------------+---------+-------------------+\n";
-    os << vach
-       << "| Ma      | Ten cong viec               | Ngay   | Chi phi (VND)  | Tien do | Nhan su           |\n"
-       << vach;
-    inCayBang("GOC", 1, os);
-    os << vach;
+void BaoCao::inBaoCao(DuAn& da) {
+    NhomCongViec* goc = da.getGoc();
+    string duongKe = "+-------+---------------------------------------+--------+------------+----------------+";
 
-    // Dem so luong
-    int soDon = 0, soNhom = 0, chuaPhanCong = 0, hoanThanh = 0;
-    const vector<MucCV>& ds = duAn.layDanhSach();
-    for (size_t i = 0; i < ds.size(); i++) {
-        if (ds[i].cv->laNhom()) { soNhom++; continue; }
-        soDon++;
-        if (ds[i].nguoi == nullptr) chuaPhanCong++;
-        if (ds[i].cv->tienDo() >= 100) hoanThanh++;
-    }
-    // Tong hop: goi ham ao tren nhom goc, khong can biet tung loai cong viec con
-    CongViec* goc = duAn.layGoc();
-    int tongNgay = goc->soNgay();
-    double tienDoChung = 0;
-    if (tongNgay > 0) tienDoChung = goc->tienDo();   // tranh chia cho 0
+    cout << "\n==================== BAO CAO DU AN: " << da.getTen() << " ====================\n";
+    cout << duongKe << "\n";
+    cout << "| " << left  << setw(6)  << "Ma"
+         << "| " << left  << setw(38) << "Cong viec"
+         << "| " << right << setw(6)  << "Ngay"
+         << " | " << right << setw(10) << "Tien do(%)"
+         << " | " << right << setw(14) << "Chi phi" << " |\n";
+    cout << duongKe << "\n";
 
-    os << fixed;
-    os << "Tong so cong viec don : " << soDon << " (hoan thanh: " << hoanThanh
-       << ", chua phan cong: " << chuaPhanCong << ")\n";
-    os << "So nhom cong viec     : " << soNhom << "\n";
-    os << "Tong thoi gian        : " << tongNgay << " ngay\n";
-    os << "Tong chi phi          : " << setprecision(0) << goc->chiPhi() << " VND\n";
-    os << "Tien do toan du an    : " << setprecision(1) << tienDoChung << " %\n";
-}
+    inDong(da, goc, 0);
 
-bool BaoCao::xuatFile(string tenFile) const {
-    ofstream f(tenFile.c_str());
-    if (!f) return false;
-    in(f);
-    return f.good();
+    cout << duongKe << "\n";
+    cout << "Tong so ngay     : " << goc->soNgay() << "\n";
+    cout << "Tien do chung    : " << fixed << setprecision(2) << goc->tienDo() << "%\n";
+    cout << "Tong chi phi     : " << fixed << setprecision(2) << goc->chiPhi() << "\n";
+    cout << "Trang thai       : "
+         << (goc->soNgay() == 0 ? "Chua co cong viec"
+             : goc->tienDo() >= 100 ? "Hoan thanh" : "Dang thuc hien") << "\n";
+    if (da.soChoXep() > 0)
+        cout << "Luu y: con " << da.soChoXep()
+             << " cong viec/nhom chua xep vao nhom (khong tinh vao bao cao).\n";
 }
