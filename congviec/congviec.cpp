@@ -11,13 +11,15 @@ string CongViecDon::loai() const {
 }
 double CongViecDon::chiPhi()  {
     if(NguoiPhuTrach == nullptr ) return 0;
-    // return tính chi phí theo số ngày và người phụ trách
+    return NguoiPhuTrach->tinhChiPhi(SoNgay);
 }
 
 void CongViecDon::in(int cap) const {
-    for (int i = 0; i < cap; i++)
-        cout << "  ";
-    cout << "[" << loai() << "] " << ten << "\n";
+    if (cap == 1)      cout << "- ";
+    else if (cap == 2) cout << "|__ ";
+    else if (cap > 2)  cout << string((cap - 2) * 3, ' ') << "|_ ";
+
+    cout << "[" << ma << "] [" << loai() << "] " << ten << "\n";
 }
 
 // Công việc lập trình

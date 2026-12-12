@@ -30,7 +30,7 @@ int main(){
         cout<< "6. Bao cao chi phi va tien do.\n";
         cout<< "0. Thoat chuong trinh.\n";
         cout<<"Nhap lua chon(0 - 6):";
-        chon = nhapLuaChonMenu(6); 
+        chon = nhapLuaChonMenu(); 
         switch(chon){
             case 1:
                 da.taoCongViec();

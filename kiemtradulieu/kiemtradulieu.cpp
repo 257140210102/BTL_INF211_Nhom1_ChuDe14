@@ -4,21 +4,24 @@
 
 using namespace std;
 
+string xoaktthua(string s){
+    // Xoa dau cach o dau chuoi
+    while (!s.empty() && s[0] == ' ') {
+        s.erase(0, 1);
+    }
+    // Xoa dau cach o cuoi chuoi
+    while (!s.empty() && s[s.length() - 1] == ' ') {
+        s.erase(s.length() - 1, 1);
+    }
+    return s;
+}
 // 1. Nhap chuoi khong rong
 string nhapChuoi(string tb) {
     string s;
     while (true) {
         cout << tb;
         getline(cin, s);
-        
-        // Xoa dau cach o dau chuoi
-        while (!s.empty() && s[0] == ' ') {
-            s.erase(0, 1);
-        }
-        // Xoa dau cach o cuoi chuoi
-        while (!s.empty() && s[s.length() - 1] == ' ') {
-            s.erase(s.length() - 1, 1);
-        }
+        s=xoaktthua(s);
 
         if (s == "") {
             cout << "Khong duoc de trong! Nhap lai.\n";
@@ -34,7 +37,7 @@ int nhapSoNguyen(string tb, int min, int max) {
     while (true) {
         cout << tb;
         getline(cin, s);
-
+        s=xoaktthua(s);
         if (s == "") {
             cout << "Khong duoc de trong! Nhap lai.\n";
             continue;
@@ -76,7 +79,7 @@ double nhapSoThuc(string tb, double min, double max) {
     while (true) {
         cout << tb;
         getline(cin, s);
-
+        s=xoaktthua(s);
         if (s == "") {
             cout << "Khong duoc de trong! Nhap lai.\n";
             continue;
@@ -119,7 +122,15 @@ double nhapSoThuc(string tb, double min, double max) {
     }
 }
 // 4. Nhap lua chon menu tu 0 den maxLuaChon
-int nhapLuaChonMenu(int maxLuaChon) {
-    return nhapSoNguyen("Nhap lua chon cua ban (0 - " + to_string(maxLuaChon) + "): ", 0, maxLuaChon);
+int nhapLuaChonMenu() {
+    string s;
+    getline(cin,s);
+    s=xoaktthua(s);
+    if(s=="") return -1;
+    for (int i = 0; i < s.length(); i++) 
+            if (s[i] < '0' || s[i] > '9') 
+                return -1;
+    int so = stoi(s);
+    return so;
 }
 

@@ -69,8 +69,9 @@ class CongViecKiemThu: public CongViecLapTrinh{
         CongViecKiemThu(string ma, string ten, int songay, string ngonngu, double phi);
         string loai() const override;
         double tienDo() override {
-            if (soLoiMo > 0 && TienDo > 99) return 99;   // còn lỗi thì chưa thể xong
-            return TienDo;
+            int tongLoi = soLoiMo + soLoiDaSua;
+            if (tongLoi == 0) return 100;
+            return 100.0 * soLoiDaSua / tongLoi;
         }
 
         double chiPhi() override {
