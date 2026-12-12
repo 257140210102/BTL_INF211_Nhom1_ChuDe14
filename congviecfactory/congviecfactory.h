@@ -1,5 +1,4 @@
-#ifndef CVF_H
-#define CVF_H
+#ifndef CVF_H#define CVF_H
 
 #include <bits/stdc++.h>
 #include "../congviec/congviec.h"

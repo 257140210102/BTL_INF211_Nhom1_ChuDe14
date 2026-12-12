@@ -35,19 +35,19 @@ bool NhomCongViec::themCongViec(unique_ptr<CongViec>& cv) {
 }
 
 // Tinh tong so ngay
-int NhomCongViec::tongngay(int k){
+int NhomCongViec::tongngay(size_t k){
     if(k == dsCongViec.size())
         return 0;
     return dsCongViec[k]->soNgay() + tongngay(k+1);
 }
 // Tinh tong trung binh tien do
-double NhomCongViec:: tongtiendo(int k){
+double NhomCongViec:: tongtiendo(size_t k){
     if(k == dsCongViec.size())
         return 0;
     return dsCongViec[k]->tienDo()*dsCongViec[k]->soNgay() + tongtiendo(k+1);
 }
 // Tinh tong chi phi
-double NhomCongViec:: tongchiphi(int k){
+double NhomCongViec:: tongchiphi(size_t k){
     if(k == dsCongViec.size())
         return 0;
     return dsCongViec[k]->chiPhi() + tongchiphi(k+1);
@@ -55,12 +55,12 @@ double NhomCongViec:: tongchiphi(int k){
 
 // In nhom cong viec
 void NhomCongViec::in(int cap) const {
-    for (int i = 0; i < cap; i++)
-        cout << "  ";
+    if (cap == 1)      cout << "- ";
+    else if (cap == 2) cout << "|__ ";
+    else if (cap > 2)  cout << string((cap - 2) * 3, ' ') << "|_ ";
 
-    cout << "[Nhom] " << ten << endl;
+    cout << "[" << ma << "] [Nhom] " << ten << endl;
 
     for (const auto& cv : dsCongViec)
         cv->in(cap + 1);
 }
-

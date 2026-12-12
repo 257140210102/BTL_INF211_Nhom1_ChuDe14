@@ -22,3 +22,4 @@ unique_ptr<CongViec> CongViecFactory::taoCongViecKiemThu(
 unique_ptr<NhomCongViec> CongViecFactory::taoNhomCongViec(string ma, string ten) {
     return unique_ptr<NhomCongViec>(new NhomCongViec(ma, ten));
 }
+

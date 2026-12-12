@@ -7,7 +7,10 @@
     + Đẩy lên: git push origin Bui-Huyen-My Nguyen-Bao-Tram-Anh Hua-Duc-Chinh Dong-Thu-Giang
     + Kiểm tra danh sách: git branch -a
 # Cách đẩy lên github: (các thành viên)
-    - Bước 1: Tải repository về máy bằng Terminal / Git Bash:
+    LƯU Ý: Lần sau sửa code thì xóa thư mục và tải lại theo 6 bước hoặc tải những thông tin được sửa trên main về máy trước khi sửa bằng lệnh git:
+        cd BTL_INF211_Nhom1_ChuDe14
+        git fetch origin
+    - Bước 1: Tải repository về máy bằng Terminal / Git Bash: 
         git clone https://github.com/257140210102/BTL_INF211_Nhom1_ChuDe14.git
         cd BTL_INF211_Nhom1_ChuDe14
     - Bước 2: Chuyển sang nhánh riêng bằng Terminal / Git Bash:
@@ -29,5 +32,10 @@
     Lưu ý: code ra file riêng trước, sau đấy copy vào lần lượt từng người để tránh xung đột. Ai muốn commit thì phải báo lại nhóm trưởng trước rồi mới thực hiện.
 # Cách chạy code:
     - Khi chạy code với các thư viện tự tạo như congviec.h,.... thì mình cần thêm dòng lệnh:
-        g++ main.cpp duan/duan.cpp congviec/congviec.cpp nhansu/nhansu.cpp baocao/baocao.cpp congviecfactory/congviecfactory.cpp -o main
-        .\main
+        $files = Get-ChildItem -Recurse -Filter *.cpp |
+        Where-Object { $_.Name -ne 'main.cpp' } |
+        ForEach-Object { $_.FullName }
+        g++ .\main.cpp $files -o main.exe
+        if ($LASTEXITCODE -eq 0) {
+            .\main.exe
+        }

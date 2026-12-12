@@ -61,7 +61,7 @@ void DuAn::taoCongViec() {
     }
     tatCa.push_back(cv.get());     // ghi nho truoc khi move
     dsCho.push_back(move(cv));
-    cout << "Da tao thanh cong. Hay dung chuc nang 2 de them vao nhom.\n";
+    cout << "Da tao thanh cong.\n";
 }
 
 // ---------- 2. Them cong viec vao nhom ----------

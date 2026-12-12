@@ -15,6 +15,6 @@ int nhapSoNguyen(string tb, int min, int max);
 double nhapSoThuc(string tb, double min, double max);
 
 // 4. Nhap lua chon menu tu 0 den maxLuaChon (phuc vu yeu cau menu lap lai co muc 0. Thoat)
-int nhapLuaChonMenu(int maxLuaChon);
+int nhapLuaChonMenu();
 
 #endif

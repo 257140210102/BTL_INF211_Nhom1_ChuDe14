@@ -16,19 +16,19 @@ public:
     bool chuaCongViec(const CongViec* cv) const;
     bool themCongViec(unique_ptr<CongViec>& cv);
 
-    int tongngay(int k);
+    int tongngay(size_t k);
     int soNgay() override{
         return tongngay(0);
     }
     
-    double tongtiendo(int k);
+    double tongtiendo(size_t k);
     double tienDo() override{
         int h = soNgay();
         if(h == 0) return 0;
         return 1.0*tongtiendo(0)/h;
     }
 
-    double tongchiphi(int k);
+    double tongchiphi(size_t k);
     double chiPhi() override{
         return tongchiphi(0);
     }
