@@ -1,44 +1,25 @@
-#include "kiemtradulieu/kiemtradulieu.h"
 #include<bits/stdc++.h>
+#include "kiemtradulieu/kiemtradulieu.h"
 #include "congviec/congviec.h"
 #include "congviec/nhomcongviec.h"
 #include "nhansu/nhansu.h"
+#include "nhansu/laptrinhvientruong.h"
+#include "nhansu/laptrinhvien.h"
 #include "baocao/baocao.h"
 #include "congviecfactory/congviecfactory.h"
 #include "duan/duan.h"
 using namespace std;
-
-int checkinput(string input){
-    int i, chon = 0, dem = 0;
-    for(i = input.length()-1; i >= 0; i--)
-        if(input[i] == ' ') input.erase(i,1);
-    if(input.size() == 0) return -1;
-    for(i = 0; i < input.length(); i++){
-        if(!isdigit(input[i]))
-            return -1; // Không phải số
-        else {chon = chon *10 + (input[i] - '0'); dem++;}
-    }
-    if(dem == 0 ) return -1;
-    return chon;
-}
-
-// lựa chọn 1
-
-// lựa chọn 2
-
-// lựa chọn 3
-
-// lựa chọn 4
-
-// lựa chọn 5
-
-// lựa chọn 6
-
+vector<unique_ptr<NhanSu>> dsNhanSu;
+DuAn da("DA01", "LAM WEB");
 
 int main(){
     int chon;
-    DuAn DA;
-    vector<unique_ptr<NhanSu>> dsNhanSu;
+    dsNhanSu.push_back(unique_ptr<NhanSu>(new LapTrinhVien("NS01", "Hua Duc Chinh", 100)));
+    dsNhanSu.push_back(unique_ptr<NhanSu>(new LapTrinhVien("NS02", "Bui Huyen My", 100)));
+    dsNhanSu.push_back(unique_ptr<NhanSu>(new LapTrinhVien("NS03", "Nguyen Bao Tram Anh", 100)));
+    dsNhanSu.push_back(unique_ptr<NhanSu>(new LapTrinhVien("NS04", "Dong Thu Giang", 100)));
+    dsNhanSu.push_back(unique_ptr<NhanSu>(new LapTrinhVienTruong("TN01", "Nguyen Van Thang", 120, 10)));
+    
     do{
         cout<< "\n================== MENU QUAN LY DU AN ==================\n";
         cout<< "1. Tao nhom / cong viec.\n";
@@ -48,27 +29,26 @@ int main(){
         cout<< "5. In cay cong viec.\n";
         cout<< "6. Bao cao chi phi va tien do.\n";
         cout<< "0. Thoat chuong trinh.\n";
-        string input;
-        cout<<"Nhap lua chon: "; getline(cin,input); 
-        chon = checkinput(input);
+        cout<<"Nhap lua chon(0 - 6):";
+        chon = nhapLuaChonMenu(6); 
         switch(chon){
             case 1:
-                // Gọi hàm tạo nhóm / công việc
+                da.taoCongViec();
                 break;
             case 2:
-                // Gọi hàm thêm công việc vào nhóm
+                da.themVaoNhom();
                 break;
             case 3:
-                // Gọi hàm phân công nhân sự
+                da.phanCongNhanSu();
                 break;
             case 4:
-                // Gọi hàm cập nhật tiến độ
+                da.capNhatTienDo();
                 break;
             case 5:
-                // Gọi hàm in cây công việc
+                da.inCay();
                 break;
             case 6:
-                // Gọi hàm báo cáo chi phí và tiến độ
+                BaoCao::inBaoCao(da);
                 break;
             case 0:
                 cout<< "Thoat chuong trinh.\n";
