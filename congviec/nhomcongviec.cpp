@@ -30,7 +30,7 @@ bool NhomCongViec::themCongViec(unique_ptr<CongViec>& cv) {
     if (nhom && nhom->chuaCongViec(this))
         return false;
 
-    dsCongViec.push_back(move(cv));
+    dsCongViec.push_back(std::move(cv));
     return true;
 }
 
