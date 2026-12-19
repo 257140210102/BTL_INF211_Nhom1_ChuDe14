@@ -1,6 +1,7 @@
 #ifndef NHOMCONGVIEC_H
 #define NHOMCONGVIEC_H
 #include <bits/stdc++.h>
+#include<memory>
 #include "congviec.h"
 
 using namespace std;
